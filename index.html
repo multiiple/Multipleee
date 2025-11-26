@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiple Oyunu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+
+  :root {
+    --bg-gradient: linear-gradient(135deg, #1e3c72, #2a5298);
+    --p1-color: #00d2ff; 
+    --p2-color: #f5f5dc; 
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    background: var(--bg-gradient);
+    color: #fff;
+    text-align: center;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* --- STARTSCREEN --- */
+  #startScreen {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+    gap: 40px;
+    animation: fadeIn 1s ease-in-out;
+  }
+
+  .intro-content {
+    text-align: left;
+    max-width: 550px;
+    z-index: 2;
+  }
+
+  h1 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.2;
+    text-shadow: 0 0 20px rgba(255,255,255,0.4);
+  }
+
+  .tagline {
+    font-size: 1.3rem;
+    color: #ffeb3b;
+    margin-bottom: 25px;
+    font-weight: 400;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  }
+
+  .rules-box {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+
+  .rules-box h2 {
+    margin-top: 0;
+    font-size: 1.5rem;
+    color: #ffeb3b;
+    border-bottom: 2px solid rgba(255,255,255,0.1);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+  }
+
+  .rules-box ul {
+    padding-left: 20px;
+    margin: 0;
+    list-style-type: disc;
+  }
+
+  .rules-box li {
+    margin-bottom: 8px;
+    color: #e0e0e0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .rules-box li li {
+    margin-top: 5px;
+    color: #ccc;
+    list-style-type: circle;
+  }
+
+  .game-showcase {
+    position: relative;
+    width: 450px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    transform: perspective(1000px) rotateY(-5deg);
+    transition: transform 0.5s;
+  }
+
+  .game-showcase:hover {
+    transform: perspective(1000px) rotateY(0deg);
+  }
+
+  .preview-board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 2px;
+    margin-bottom: 25px;
+    padding: 5px;
+    background: #333;
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .preview-cell {
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: rgba(255,255,255,0.7);
+    border-radius: 2px;
+  }
+
+  .preview-cell:nth-child(odd) { background-color: #a7c8ff; color: #000; }
+  .preview-cell:nth-child(even) { background-color: #5c5c5c; color: #fff; }
+
+  .stones-container {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .stone-pile {
+    position: relative;
+    width: 80px;
+    height: 60px;
+  }
+
+  .pile-label {
+    margin-top: 65px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    background: rgba(0,0,0,0.4);
+    padding: 4px 10px;
+    border-radius: 10px;
+  }
+
+  .s-stone {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    position: absolute;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+    border: 2px solid rgba(255,255,255,0.6);
+  }
+
+  .s-blue { background: radial-gradient(circle at 30% 30%, #4facfe, #0072ff); }
+  .s-cream { background: radial-gradient(circle at 30% 30%, #fffff0, #e6dace); border-color: #8d7b68; }
+
+  .s-stone:nth-child(1) { bottom: 0; left: 0; z-index: 1; }
+  .s-stone:nth-child(2) { bottom: 0; right: 0; z-index: 1; }
+  .s-stone:nth-child(3) { bottom: 10px; left: 20px; z-index: 2; }
+  .s-stone:nth-child(4) { bottom: 15px; left: 5px; z-index: 3; }
+  .s-stone:nth-child(5) { bottom: 15px; right: 5px; z-index: 3; }
+
+  #startBtn {
+    margin-top: 30px;
+    padding: 15px 50px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #00c6ff, #0072ff);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+  }
+  #startBtn:hover { transform: scale(1.05); background: linear-gradient(90deg, #0072ff, #00c6ff); }
+
+  /* --- GAME SCREEN --- */
+  #gameSection { 
+    display: none; 
+    padding-top: 10px; 
+    animation: fadeIn 0.5s; 
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  #gameSection h1 {
+    font-size: 2.5rem;
+    margin-bottom: 5px;
+    display: inline-block;
+  }
+
+  #turn {
+    margin: 15px auto 20px auto;
+    padding: 10px 30px;
+    font-size: 1.3rem;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50px;
+    display: block;
+    width: fit-content;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    font-weight: 600;
+    color: #ffeb3b;
+    transition: all 0.3s ease;
+  }
+  
+  #game { display: inline-block; margin-top: 10px; }
+
+  table { 
+    border-collapse: collapse; margin: 0 auto; 
+    border: 4px solid #333; border-radius: 8px; overflow: hidden; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  td {
+    width: 50px; height: 50px; text-align: center; vertical-align: middle;
+    font-weight: bold; border: 1px solid #444; cursor: pointer; user-select: none;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    
+    color: #fff; 
+  }
+  
+  tr:nth-child(even) td:nth-child(odd),
+  tr:nth-child(odd) td:nth-child(even) { background-color: #a7c8ff; color: #000; }
+  tr:nth-child(even) td:nth-child(even),
+  tr:nth-child(odd) td:nth-child(odd) { background-color: #5c5c5c; color: white; }
+
+  
+  .stone {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.85);
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+    z-index: 1; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1em; 
+    transition: all 0.2s;
+  }
+
+  
+  .player1 .stone { 
+      background: radial-gradient(circle at 30% 30%, #4facfe, #0072ff); 
+      border: 2px solid white; 
+      color: #ffeb3b; 
+      text-shadow: 1px 1px 3px rgba(0,0,0,1); 
+  }
+  .player2 .stone { 
+      background: radial-gradient(circle at 30% 30%, #fffff0, #e6dace); 
+      border: 2px solid #5d4037; 
+      color: #3e2723; 
+      text-shadow: 1px 1px 2px rgba(255,255,255,0.7);
+  }
+
+  
+  td.player1 > span:first-of-type,
+  td.player2 > span:first-of-type {
+    display: none;
+  }
+
+  .highlight { border: 3px solid #ffeb3b !important; cursor: pointer; animation: pulse 1s infinite; }
+  
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+  .controls { display: flex; justify-content: center; margin-top: 25px; flex-wrap: wrap; gap: 20px; }
+  .panel {
+    border-radius: 12px;
+    padding: 15px;
+    width: 350px;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    transition: opacity 0.3s;
+  }
+  #p1-panel { background-color: rgba(0, 123, 255, 0.8); border: 1px solid #0056b3; }
+  #p2-panel { background-color: rgba(141, 123, 104, 0.9); border: 1px solid #5d4037; }
+
+  .panel h3 { margin-top: 0; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 10px; }
+  
+  .numbers button {
+    width: 35px; height: 35px; margin: 3px;
+    border: none; border-radius: 6px;
+    background-color: white; cursor: pointer; font-weight: bold; color: #333;
+    transition: transform 0.2s, background-color 0.2s;
+  }
+  
+  .numbers button:hover:not(:disabled) { 
+      background-color: #ffeb3b; 
+      transform: scale(1.1); 
+  }
+  
+  
+  .numbers button:disabled {
+      cursor: not-allowed;
+      opacity: 0.3; 
+      background-color: #f0f0f0;
+  }
+
+  #winner { font-size: 24px; color: #76ff03; font-weight: bold; text-shadow: 0 0 10px black; margin-bottom: 10px; }
+
+  #newGameBtn {
+    margin-top: 20px; padding: 12px 30px;
+    font-size: 16px; border: none; border-radius: 8px;
+    background-color: #ff5722; color: white; cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+  }
+  #newGameBtn:hover { background-color: #e64a19; }
+
+  @media (max-width: 900px) {
+    #startScreen { flex-direction: column-reverse; text-align: center; }
+    .intro-content { text-align: center; }
+    .game-showcase { width: 90%; transform: none; }
+    .game-showcase:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+  <div class="intro-content">
+    <h1>Multiple Oyunu 🎯</h1>
+    <p class="tagline">Çarpım tablosuyla strateji ve hız yarışına hazır mısın?</p>
+    
+    <div class="rules-box">
+      <h2>📜 Oyun Kuralları</h2>
+      <ul>
+        <li>Multiple 2 kişi ile oynanır.</li>
+        <li>Multiple oyununu oynamak için karelere ayrılmış bir dikdörtgen zemine, her oyuncu için 21 adet taşa ihtiyacımız var.</li>
+        <li>Taşın rengi:
+            <li> Mavi: Oyuncu 1</li>
+            <li> Krem: Oyuncu 2</li> 
+        </li>
+        <li>Öğrenciler ile birlikte birim karelere ayılmış bir zemin tasarlanarak zemin üzerindeki birim karelerin içlerine 1 ve 81 dahil olmak üzere tüm sayılar yazılır.</li>
+        <li>Altta bulunan iki satının her bir satırına 1 den 9 kadar tüm rakamlar yazılır.</li>
+        <li>Oyuna ilk başlayan oyuncu taşını koyar.</li>
+        <li>İlk oyuncunun taşını koyduğu sayı ile ikinci oyuncunun taşını koyduğu sayının çarpımı üstteki sonuç tablosunda bulunur ve taş oraya konur.</li>
+        <li>Yatay, dikey ve çapraz olarak dört taşını art arda dizebilen ilk oyuncu oyunu kazanır.</li>
+      </ul>
+    </div>
+    <button id="startBtn">🎮 Oyuna Başla</button>
+  </div>
+
+  <div class="game-showcase">
+    <div class="preview-board">
+        <div class="preview-cell">1</div><div class="preview-cell">2</div><div class="preview-cell">3</div><div class="preview-cell">4</div><div class="preview-cell">5</div><div class="preview-cell">6</div><div class="preview-cell">7</div><div class="preview-cell">8</div><div class="preview-cell">9</div>
+        <div class="preview-cell">2</div><div class="preview-cell">4</div><div class="preview-cell">6</div><div class="preview-cell">8</div><div class="preview-cell">10</div><div class="preview-cell">12</div><div class="preview-cell">14</div><div class="preview-cell">16</div><div class="preview-cell">18</div>
+        <div class="preview-cell">3</div><div class="preview-cell">6</div><div class="preview-cell">9</div><div class="preview-cell">12</div><div class="preview-cell">15</div><div class="preview-cell">18</div><div class="preview-cell">21</div><div class="preview-cell">24</div><div class="preview-cell">27</div>
+        <div class="preview-cell">4</div><div class="preview-cell">8</div><div class="preview-cell">12</div><div class="preview-cell">16</div><div class="preview-cell">20</div><div class="preview-cell">24</div><div class="preview-cell">28</div><div class="preview-cell">32</div><div class="preview-cell">36</div>
+        <div class="preview-cell">5</div><div class="preview-cell">10</div><div class="preview-cell">15</div><div class="preview-cell">20</div><div class="preview-cell">25</div><div class="preview-cell">30</div><div class="preview-cell">35</div><div class="preview-cell">40</div><div class="preview-cell">45</div>
+        <div class="preview-cell">6</div><div class="preview-cell">12</div><div class="preview-cell">18</div><div class="preview-cell">24</div><div class="preview-cell">30</div><div class="preview-cell">36</div><div class="preview-cell">42</div><div class="preview-cell">48</div><div class="preview-cell">54</div>
+        <div class="preview-cell">7</div><div class="preview-cell">14</div><div class="preview-cell">21</div><div class="preview-cell">28</div><div class="preview-cell">35</div><div class="preview-cell">42</div><div class="preview-cell">49</div><div class="preview-cell">56</div><div class="preview-cell">63</div>
+        <div class="preview-cell">8</div><div class="preview-cell">16</div><div class="preview-cell">24</div><div class="preview-cell">32</div><div class="preview-cell">40</div><div class="preview-cell">48</div><div class="preview-cell">56</div><div class="preview-cell">64</div><div class="preview-cell">72</div>
+        <div class="preview-cell">9</div><div class="preview-cell">18</div><div class="preview-cell">27</div><div class="preview-cell">36</div><div class="preview-cell">45</div><div class="preview-cell">54</div><div class="preview-cell">63</div><div class="preview-cell">72</div><div class="preview-cell">81</div>
+    </div>
+
+    <div class="stones-container">
+        <div class="stone-pile">
+            <div class="s-stone s-blue"></div><div class="s-stone s-blue"></div><div class="s-stone s-blue"></div><div class="s-stone s-blue"></div><div class="s-stone s-blue"></div>
+            <div class="pile-label">21 Mavi</div>
+        </div>
+        <div class="stone-pile">
+            <div class="s-stone s-cream"></div><div class="s-stone s-cream"></div><div class="s-stone s-cream"></div><div class="s-stone s-cream"></div><div class="s-stone s-cream"></div>
+            <div class="pile-label">21 Krem</div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div id="gameSection">
+  <h1>Multiple Oyunu 🎯</h1>
+  
+  <div id="turn">Sıra: Oyuncu 1 ilk seçiyor</div>
+  
+  <div id="winner"></div>
+
+  <div id="game">
+    <table id="board"></table>
+  </div>
+
+  <div class="controls">
+    <div class="panel" id="p1-panel">
+      <h3>Oyuncu 1 (Mavi): Sayı Seç</h3>
+      <div class="numbers" id="p1-numbers"></div>
+    </div>
+    <div class="panel" id="p2-panel">
+      <h3>Oyuncu 2 (Krem): Sayı Seç</h3>
+      <div class="numbers" id="p2-numbers"></div>
+    </div>
+  </div>
+  <button id="newGameBtn">Yeni Oyun 🔄</button>
+</div>
+
+<script>
+document.getElementById('startBtn').onclick = () => {
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('gameSection').style.display = 'block';
+};
+
+const board = document.getElementById('board');
+const turnDisplay = document.getElementById('turn');
+const winnerDisplay = document.getElementById('winner');
+const p1Div = document.getElementById('p1-numbers');
+const p2Div = document.getElementById('p2-numbers');
+const newGameBtn = document.getElementById('newGameBtn');
+
+let playerMarks = [];
+let selected = {1: null, 2: null};
+let currentStarter = 1;
+let gameOver = false;
+let highlightedCells = [];
+
+function initBoard() {
+  board.innerHTML = '';
+  playerMarks = Array.from({length: 9}, () => Array(9).fill(0));
+  for (let i = 0; i < 9; i++) {
+    const row = document.createElement('tr');
+    for (let j = 0; j < 9; j++) {
+      const cell = document.createElement('td');
+      
+      const originalNumberSpan = document.createElement('span');
+      originalNumberSpan.textContent = (i+1)*(j+1);
+      cell.appendChild(originalNumberSpan);
+      
+      cell.dataset.row = i;
+      cell.dataset.col = j;
+      row.appendChild(cell);
+    }
+    board.appendChild(row);
+  }
+}
+initBoard();
+
+
+for (let n = 1; n <= 9; n++) {
+  const btn1 = document.createElement('button');
+  btn1.textContent = n;
+  btn1.onclick = () => selectNum(1, n);
+  p1Div.appendChild(btn1);
+
+  const btn2 = document.createElement('button');
+  btn2.textContent = n;
+  btn2.onclick = () => selectNum(2, n);
+  p2Div.appendChild(btn2);
+}
+
+
+function updateButtons() {
+  const p1buttons = p1Div.querySelectorAll('button');
+  const p2buttons = p2Div.querySelectorAll('button');
+  const p1Panel = document.getElementById('p1-panel');
+  const p2Panel = document.getElementById('p2-panel');
+
+  if (gameOver) {
+    p1buttons.forEach(b => b.disabled = true);
+    p2buttons.forEach(b => b.disabled = true);
+    return;
+  }
+  
+  const starterButtons = currentStarter === 1 ? p1buttons : p2buttons;
+  const otherButtons = currentStarter === 1 ? p2buttons : p1buttons;
+
+  if (selected[currentStarter] === null) {
+    starterButtons.forEach(b => b.disabled = false);
+    otherButtons.forEach(b => b.disabled = true);
+  } else {
+    starterButtons.forEach(b => b.disabled = true);
+    otherButtons.forEach(b => b.disabled = false);
+  }
+  
+  p1Panel.style.opacity = p1buttons[0].disabled ? 0.6 : 1;
+  p2Panel.style.opacity = p2buttons[0].disabled ? 0.6 : 1;
+}
+
+function selectNum(player, num) {
+  if (gameOver) return;
+  
+  
+  if (selected[currentStarter] === null) {
+    if (player !== currentStarter) return;
+    
+    selected[player] = num;
+    const other = 3 - currentStarter;
+    turnDisplay.textContent = `Oyuncu ${player} (${num}) sayısını seçti. Şimdi Oyuncu ${other} seçsin.`;
+    updateButtons();
+    return;
+  }
+  
+  
+  const other = 3 - currentStarter;
+  if (player !== other) return;
+
+  selected[player] = num;
+  const product = selected[1] * selected[2];
+  
+  const matches = [];
+  for (let i = 0; i < 9; i++) {
+    for (let j = 0; j < 9; j++) {
+      
+      const cellNumber = parseInt(board.rows[i].cells[j].querySelector('span').textContent, 10);
+      if (cellNumber === product && playerMarks[i][j] === 0) {
+        matches.push(board.rows[i].cells[j]);
+      }
+    }
+  }
+  
+  if (matches.length === 0) {
+    turnDisplay.textContent = `Çarpım (${product}) tabloda boş karede bulunamadı.`;
+    finalizeTurn();
+  } else if (matches.length === 1) {
+    placeStoneSingle(matches[0], currentStarter);
+  } else {
+    highlightChoices(matches, currentStarter);
+  }
+}
+
+function highlightChoices(cells, owner) {
+  clearHighlights();
+  highlightedCells = cells;
+  cells.forEach(cell => {
+    cell.classList.add('highlight');
+    cell.onclick = () => { placeStoneSingle(cell, owner); };
+  });
+  turnDisplay.textContent = `Çarpım birden fazla karede bulundu. Taş koymak için bir kareye tıklayın!`;
+}
+
+function clearHighlights() {
+  highlightedCells.forEach(c => {
+    c.classList.remove('highlight');
+    c.onclick = null;
+  });
+  highlightedCells = [];
+}
+
+function placeStoneSingle(cell, owner) {
+  const row = parseInt(cell.dataset.row, 10);
+  const col = parseInt(cell.dataset.col, 10);
+  
+  playerMarks[row][col] = owner;
+  
+  
+  const originalNumber = cell.querySelector('span').textContent;
+
+  
+  const stoneDiv = document.createElement('div');
+  stoneDiv.classList.add('stone');
+  stoneDiv.textContent = originalNumber; 
+  cell.appendChild(stoneDiv);
+  
+  
+  cell.classList.add(owner === 1 ? 'player1' : 'player2');
+  
+  clearHighlights();
+  
+  if (checkWinner(row, col, owner)) {
+    winnerDisplay.textContent = `🏆 Oyuncu ${owner} kazandı!`;
+    turnDisplay.textContent = '';
+    gameOver = true;
+    updateButtons();
+    return;
+  }
+  finalizeTurn();
+}
+
+function finalizeTurn() {
+  selected[1] = null; selected[2] = null;
+  currentStarter = 3 - currentStarter;
+  turnDisplay.textContent = `Sıra: Oyuncu ${currentStarter} ilk sayıyı seçiyor`;
+  updateButtons();
+}
+
+function checkWinner(row, col, player) {
+  const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+  for (const [dx,dy] of dirs) {
+    let count = 1;
+    
+    let x = row + dx, y = col + dy;
+    while (x >= 0 && y >= 0 && x < 9 && y < 9 && playerMarks[x][y] === player) {
+      count++; x += dx; y += dy;
+    }
+    
+    x = row - dx; y = col - dy;
+    while (x >= 0 && y >= 0 && x < 9 && y < 9 && playerMarks[x][y] === player) {
+      count++; x -= dx; y -= dy;
+    }
+    
+    if (count >= 4) return true;
+  }
+  return false;
+}
+
+newGameBtn.onclick = () => {
+  gameOver = false;
+  winnerDisplay.textContent = '';
+  selected[1] = null; selected[2] = null;
+  currentStarter = 1;
+  initBoard(); 
+  clearHighlights();
+  turnDisplay.textContent = `Sıra: Oyuncu ${currentStarter} ilk seçiyor`;
+  updateButtons();
+};
+
+updateButtons();
+</script>
+</body>
+</html>
